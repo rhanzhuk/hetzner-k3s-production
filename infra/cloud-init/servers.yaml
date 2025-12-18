@@ -1,0 +1,42 @@
+#cloud-config
+
+ssh_pwauth: true
+
+users:
+  - name: admin
+    gecos: "Admin User"
+    groups: sudo
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    passwd: "*"
+
+chpasswd:
+  list: |
+    admin:TestPass123!
+  expire: false
+
+write_files:
+  - path: /etc/systemd/network/10-enp7s0.network
+    content: |
+      [Match]
+      Name=enp7s0
+
+      [Network]
+      DHCP=yes
+      Gateway=10.0.0.1
+    append: true
+
+  - path: /etc/systemd/resolved.conf
+    content: |
+      [Resolve]
+      DNS=185.12.64.2 185.12.64.1
+      FallbackDNS=8.8.8.8
+    append: true
+
+runcmd:
+  - apt remove -y hc-utils
+  - sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  - sed -i 's/^KbdInteractiveAuthentication no/KbdInteractiveAuthentication yes/' /etc/ssh/sshd_config
+  - systemctl restart ssh
+  - reboot
