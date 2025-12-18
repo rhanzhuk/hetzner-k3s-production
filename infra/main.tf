@@ -35,6 +35,15 @@ resource "hcloud_network_subnet" "main-subnet" {
   
 }
 
+#test another sub-net
+resource "hcloud_network_subnet" "db-subnet" {
+  network_id = hcloud_network.main-network.id
+  type = "cloud"
+  network_zone = "eu-central"
+  ip_range = "10.0.2.0/24"
+  
+}
+
 
 resource "hcloud_network_route" "route_priv" {
   network_id  = hcloud_network.main-network.id
@@ -159,9 +168,9 @@ resource "hcloud_server" "db_main" {
     }
   network {
       network_id = hcloud_network.main-network.id
-      ip = "10.0.1.5"
+      ip = "10.0.2.2"
     }
-    depends_on = [ hcloud_network_subnet.main-subnet ]
+    depends_on = [ hcloud_network_subnet.db-subnet ]
   
 }
 
