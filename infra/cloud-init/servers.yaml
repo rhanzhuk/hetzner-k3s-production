@@ -1,21 +1,5 @@
 #cloud-config
 
-ssh_pwauth: true
-
-users:
-  - name: admin
-    gecos: "Admin User"
-    groups: sudo
-    shell: /bin/bash
-    sudo: ALL=(ALL) NOPASSWD:ALL
-    lock_passwd: false
-    passwd: "*"
-
-chpasswd:
-  list: |
-    admin:TestPass123!
-  expire: false
-
 write_files:
   - path: /etc/systemd/network/10-enp7s0.network
     content: |
@@ -36,7 +20,4 @@ write_files:
 
 runcmd:
   - apt remove -y hc-utils
-  - sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
-  - sed -i 's/^KbdInteractiveAuthentication no/KbdInteractiveAuthentication yes/' /etc/ssh/sshd_config
-  - systemctl restart ssh
   - reboot
