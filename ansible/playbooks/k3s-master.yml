@@ -1,0 +1,20 @@
+- name: Install k3s master
+  hosts: k3s-master
+  become: true
+
+  vars:
+    k3s_version: v1.29.1+k3s1
+    k3s_token: super-secret-token #TODO set auto generation
+    k3s_server_ip: 10.0.1.10 #TODO set for dynamic
+
+  tasks:
+    - name: Install k3s server
+      ansible.builtin.shell: |
+        curl -sfL https://get.k3s.io | \
+        INSTALL_K3S_VERSION={{ k3s_version }} \
+        K3S_TOKEN={{ k3s_token }} \
+        sh -s - server \
+        --node-ip {{ node_ip }} \
+        --tls-san {{ k3s_server_ip }}
+      args:
+        creates: /usr/local/bin/k3s

@@ -4,11 +4,11 @@ ${name} ansible_host=${adr.ip}
 %{ endfor ~}
 
 [k3s-master]
-master_k3s_node ansible_host=${master_k3s_ip}
+master_k3s_node ansible_host=${master_k3s_ip} node_ip=${master_k3s_ip}
 
 [k3s-workers]
 %{ for name, adr in k3s_nodes ~}
-${name} ansible_host=${adr.ip}
+${name} ansible_host=${adr.ip} node_ip=${adr.ip}
 %{ endfor ~}
 
 [k3s-cluster:children]
